@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Delivery Slot Optimization System</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🚚</text></svg>" />
+  <!-- Lucide Icons -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/lucide/0.383.0/umd/lucide.min.js"></script>
+</head>
+<body>
+
+<!-- ── Sidebar Overlay (mobile) ── -->
+<div class="sidebar-overlay" id="sidebar-overlay"></div>
+
+<!-- ── App Layout ── -->
+<div class="app-layout">
+
+  <!-- ══════════ SIDEBAR ══════════ -->
+  <aside class="sidebar" id="sidebar">
+
+    <div class="sidebar-brand">
+      <div class="brand-icon">
+        <i data-lucide="truck" style="width:22px;height:22px;color:#fff;stroke-width:2.2"></i>
+      </div>
+      <div class="brand-text">
+        <h2>DSOS</h2>
+        <span>Delivery Slot Optimizer</span>
+      </div>
+    </div>
+
+    <span class="nav-section-label">Main Menu</span>
+
+    <ul class="nav-list">
+      <li>
+        <a class="nav-link active" data-page="home" href="#">
+          <span class="nav-icon"><i data-lucide="layout-dashboard"></i></span> Home
+        </a>
+      </li>
+      <li>
+        <a class="nav-link" data-page="orders" href="#">
+          <span class="nav-icon"><i data-lucide="package-plus"></i></span> Add Orders
+        </a>
+      </li>
+      <li>
+        <a class="nav-link" data-page="view" href="#">
+          <span class="nav-icon"><i data-lucide="clipboard-list"></i></span> View Orders
+          <span class="nav-badge" id="orders-badge">0</span>
+        </a>
+      </li>
+      <li>
+        <a class="nav-link" data-page="optimize" href="#">
+          <span class="nav-icon"><i data-lucide="zap"></i></span> Optimize Slots
+        </a>
+      </li>
+      <li>
+        <a class="nav-link" data-page="reports" href="#">
+          <span class="nav-icon"><i data-lucide="bar-chart-3"></i></span> Reports
+        </a>
+      </li>
+    </ul>
+
+    <div class="sidebar-footer">
+      <button class="dark-toggle" onclick="toggleDark()">
+        <i data-lucide="moon" id="dark-icon" style="width:15px;height:15px"></i>
+        <span id="dark-label">Dark Mode</span>
+        <div class="toggle-switch"></div>
+      </button>
+    </div>
+  </aside>
+
+  <!-- ══════════ MAIN ══════════ -->
+  <div class="main-content">
+
+    <!-- ── Top Bar ── -->
+    <header class="topbar">
+      <button class="hamburger" id="hamburger"><i data-lucide="menu" style="width:22px;height:22px"></i></button>
+      <div class="topbar-title" id="topbar-title">
+        <i data-lucide="layout-dashboard" style="width:18px;height:18px;vertical-align:-3px;margin-right:6px"></i>Dashboard
+      </div>
+      <div class="topbar-actions">
+        <div class="topbar-pill">
+          <div class="status-dot"></div>
+          System Active
+        </div>
+        <button class="btn btn-orange btn-sm" onclick="navigate('orders')">
+          <i data-lucide="plus" style="width:14px;height:14px"></i> Add Order
+        </button>
+      </div>
+    </header>
+
+    <!-- ══════════════════════════════════
+         PAGE: HOME
+    ══════════════════════════════════ -->
+    <section class="page active" id="page-home">
+      <div class="welcome-banner">
+        <div class="welcome-banner-content">
+          <h2>Welcome to DSOS</h2>
+          <p>Smart delivery slot assignment powered by Greedy Algorithm. Manage orders, optimize routes, and maximize efficiency.</p>
+          <button class="btn" onclick="navigate('optimize')">
+            <i data-lucide="zap" style="width:15px;height:15px"></i> Run Optimization
+          </button>
+        </div>
+        <div class="welcome-banner-illo">
+          <i data-lucide="truck" style="width:80px;height:80px;opacity:.18;color:#fff;stroke-width:1.2"></i>
+        </div>
+      </div>
+
+      <!-- Stats -->
+      <div class="stat-grid">
+        <div class="stat-card" style="--card-accent:#3b82f6;--icon-bg:#eff6ff">
+          <div class="stat-icon"><i data-lucide="package" style="color:#3b82f6;width:22px;height:22px"></i></div>
+          <div class="stat-label">Total Orders</div>
+          <div class="stat-value" id="home-total">0</div>
+        </div>
+        <div class="stat-card" style="--card-accent:#f59e0b;--icon-bg:#fff7ed">
+          <div class="stat-icon"><i data-lucide="clock" style="color:#f59e0b;width:22px;height:22px"></i></div>
+          <div class="stat-label">Pending</div>
+          <div class="stat-value" id="home-pending">0</div>
+        </div>
+        <div class="stat-card" style="--card-accent:#10b981;--icon-bg:#d1fae5">
+          <div class="stat-icon"><i data-lucide="check-circle-2" style="color:#10b981;width:22px;height:22px"></i></div>
+          <div class="stat-label">Assigned</div>
+          <div class="stat-value" id="home-assigned">0</div>
+        </div>
+        <div class="stat-card" style="--card-accent:#ef4444;--icon-bg:#fee2e2">
+          <div class="stat-icon"><i data-lucide="alert-triangle" style="color:#ef4444;width:22px;height:22px"></i></div>
+          <div class="stat-label">High Priority</div>
+          <div class="stat-value" id="home-high">0</div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <!-- Recent Activity -->
+        <div class="card">
+          <div class="card-body">
+            <div class="card-title">
+              <i data-lucide="activity" style="width:16px;height:16px;color:var(--blue-mid)"></i>
+              Recent Orders
+            </div>
+            <div id="activity-feed"></div>
+          </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="card">
+          <div class="card-body">
+            <div class="card-title">
+              <i data-lucide="mouse-pointer-click" style="width:16px;height:16px;color:var(--orange)"></i>
+              Quick Actions
+            </div>
+            <div style="display:flex;flex-direction:column;gap:10px;margin-top:4px">
+              <button class="btn btn-primary w-full" style="justify-content:center" onclick="navigate('orders')">
+                <i data-lucide="plus-circle" style="width:15px;height:15px"></i> Add New Order
+              </button>
+              <button class="btn btn-orange w-full" style="justify-content:center" onclick="runOptimizationFromHome()">
+                <i data-lucide="zap" style="width:15px;height:15px"></i> Optimize All Slots
+              </button>
+              <button class="btn btn-outline w-full" style="justify-content:center" onclick="navigate('view')">
+                <i data-lucide="list" style="width:15px;height:15px"></i> View All Orders
+              </button>
+              <button class="btn btn-ghost w-full" style="justify-content:center" onclick="exportReport()">
+                <i data-lucide="download" style="width:15px;height:15px"></i> Export Report
+              </button>
+            </div>
+
+            <div class="divider" style="margin-top:20px;margin-bottom:16px"></div>
+            <div class="card-title" style="margin-bottom:12px">
+              <i data-lucide="calendar-clock" style="width:16px;height:16px;color:var(--blue-mid)"></i>
+              Available Slots
+            </div>
+            <div style="display:flex;flex-direction:column;gap:8px">
+              <div class="slot-pill"><i data-lucide="sun" style="width:13px;height:13px;color:#f59e0b"></i> 9 AM – 11 AM</div>
+              <div class="slot-pill"><i data-lucide="sun" style="width:13px;height:13px;color:#f97316"></i> 11 AM – 1 PM</div>
+              <div class="slot-pill"><i data-lucide="cloud-sun" style="width:13px;height:13px;color:#3b82f6"></i> 2 PM – 4 PM</div>
+              <div class="slot-pill"><i data-lucide="sunset" style="width:13px;height:13px;color:#8b5cf6"></i> 4 PM – 6 PM</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══════════════════════════════════
+         PAGE: ADD ORDER
+    ══════════════════════════════════ -->
+    <section class="page" id="page-orders">
+      <div class="page-header">
+        <div>
+          <h1 id="add-order-title">
+            <i data-lucide="package-plus" style="width:26px;height:26px;vertical-align:-5px;color:var(--blue-mid)"></i>
+            Add New Order
+          </h1>
+          <p>Fill in the delivery details below</p>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-body">
+          <form id="order-form">
+            <div class="form-grid">
+
+              <div class="form-group">
+                <label class="form-label" for="f-name">
+                  <i data-lucide="user" style="width:12px;height:12px"></i> Customer Name *
+                </label>
+                <div class="input-icon-wrap">
+                  <i data-lucide="user" class="input-icon"></i>
+                  <input class="form-control" id="f-name" type="text" placeholder="e.g. Alice Johnson" required />
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="f-mobile">
+                  <i data-lucide="smartphone" style="width:12px;height:12px"></i> Mobile Number *
+                </label>
+                <div class="input-icon-wrap">
+                  <i data-lucide="smartphone" class="input-icon"></i>
+                  <input class="form-control" id="f-mobile" type="tel" placeholder="10-digit mobile" maxlength="10" required />
+                </div>
+              </div>
+
+              <div class="form-group" style="grid-column:span 2">
+                <label class="form-label" for="f-address">
+                  <i data-lucide="map-pin" style="width:12px;height:12px"></i> Delivery Address *
+                </label>
+                <div class="input-icon-wrap">
+                  <i data-lucide="map-pin" class="input-icon"></i>
+                  <input class="form-control" id="f-address" type="text" placeholder="Full delivery address" required />
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="f-dist">
+                  <i data-lucide="ruler" style="width:12px;height:12px"></i> Distance (km) *
+                </label>
+                <div class="input-icon-wrap">
+                  <i data-lucide="ruler" class="input-icon"></i>
+                  <input class="form-control" id="f-dist" type="number" step="0.1" min="0.1" placeholder="e.g. 3.5" required />
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="f-priority">
+                  <i data-lucide="alert-circle" style="width:12px;height:12px"></i> Priority *
+                </label>
+                <div class="input-icon-wrap">
+                  <i data-lucide="alert-circle" class="input-icon"></i>
+                  <select class="form-control" id="f-priority" required>
+                    <option value="">— Select Priority —</option>
+                    <option value="High">🔴 High</option>
+                    <option value="Medium">🟡 Medium</option>
+                    <option value="Low">🟢 Low</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="f-slot">
+                  <i data-lucide="clock" style="width:12px;height:12px"></i> Preferred Slot *
+                </label>
+                <div class="input-icon-wrap">
+                  <i data-lucide="clock" class="input-icon"></i>
+                  <select class="form-control" id="f-slot" required>
+                    <option value="">— Select Slot —</option>
+                    <option value="9 AM - 11 AM">9 AM – 11 AM</option>
+                    <option value="11 AM - 1 PM">11 AM – 1 PM</option>
+                    <option value="2 PM - 4 PM">2 PM – 4 PM</option>
+                    <option value="4 PM - 6 PM">4 PM – 6 PM</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="f-date">
+                  <i data-lucide="calendar" style="width:12px;height:12px"></i> Delivery Date *
+                </label>
+                <div class="input-icon-wrap">
+                  <i data-lucide="calendar" class="input-icon"></i>
+                  <input class="form-control" id="f-date" type="date" required />
+                </div>
+              </div>
+
+            </div>
+
+            <!-- Info box -->
+            <div class="info-box">
+              <i data-lucide="info" style="width:15px;height:15px;flex-shrink:0"></i>
+              <span><strong>Note:</strong> Preferred slot is used as a hint. The Greedy Algorithm may reassign based on capacity, priority, and distance.</span>
+            </div>
+
+            <div class="form-actions" style="margin-top:20px">
+              <button type="submit" class="btn btn-primary btn-lg" id="submit-btn">
+                <i data-lucide="plus-circle" style="width:16px;height:16px"></i> Add Order
+              </button>
+              <button type="button" class="btn btn-ghost btn-lg" onclick="resetForm()">
+                <i data-lucide="rotate-ccw" style="width:16px;height:16px"></i> Reset
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══════════════════════════════════
+         PAGE: VIEW ORDERS
+    ══════════════════════════════════ -->
+    <section class="page" id="page-view">
+      <div class="page-header">
+        <div>
+          <h1>
+            <i data-lucide="clipboard-list" style="width:26px;height:26px;vertical-align:-5px;color:var(--blue-mid)"></i>
+            All Orders
+          </h1>
+          <p>Manage and track all delivery orders</p>
+        </div>
+        <button class="btn btn-orange" onclick="exportReport()">
+          <i data-lucide="download" style="width:14px;height:14px"></i> Export CSV
+        </button>
+      </div>
+
+      <div class="card">
+        <div class="card-body">
+          <div class="search-bar">
+            <div class="search-input-wrap">
+              <i data-lucide="search" class="search-icon" style="width:15px;height:15px"></i>
+              <input class="search-input" id="search-input" type="text" placeholder="Search by name, ID, status, priority..." />
+            </div>
+            <button class="btn btn-ghost" onclick="searchOrders()">
+              <i data-lucide="search" style="width:13px;height:13px"></i> Search
+            </button>
+            <button class="btn btn-outline" onclick="navigate('view')">
+              <i data-lucide="x" style="width:13px;height:13px"></i> Reset
+            </button>
+          </div>
+
+          <div class="table-wrapper">
+            <table>
+              <thead>
+                <tr>
+                  <th data-col="orderId">Order ID</th>
+                  <th data-col="customerName">Customer</th>
+                  <th data-col="address">Address</th>
+                  <th data-col="distanceKm">Distance</th>
+                  <th data-col="priority">Priority</th>
+                  <th data-col="preferredSlot">Preferred Slot</th>
+                  <th data-col="assignedSlot">Assigned Slot</th>
+                  <th data-col="status">Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="orders-tbody">
+                <tr><td colspan="9"><div class="empty-state"><div class="empty-icon">📦</div><p>No orders yet.</p></div></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══════════════════════════════════
+         PAGE: OPTIMIZE SLOTS
+    ══════════════════════════════════ -->
+    <section class="page" id="page-optimize">
+      <div class="page-header">
+        <div>
+          <h1>
+            <i data-lucide="zap" style="width:26px;height:26px;vertical-align:-5px;color:var(--orange)"></i>
+            Slot Optimization
+          </h1>
+          <p>Greedy Algorithm: High Priority → Shorter Distance → Best Available Slot</p>
+        </div>
+        <button class="btn btn-orange btn-lg" onclick="runOptimization()">
+          <i data-lucide="play-circle" style="width:16px;height:16px"></i> Run Optimization
+        </button>
+      </div>
+
+      <!-- Algorithm Info Card -->
+      <div class="card" style="margin-bottom:20px">
+        <div class="card-body">
+          <div class="card-title">
+            <i data-lucide="brain" style="width:16px;height:16px;color:var(--blue-mid)"></i>
+            Algorithm Details
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px">
+            <div class="algo-step" style="--step-color:var(--blue-mid);--step-bg:var(--blue-pale)">
+              <div class="algo-step-num">01</div>
+              <i data-lucide="arrow-up-narrow-wide" style="width:20px;height:20px;color:var(--blue-mid);margin-bottom:8px"></i>
+              <div class="algo-step-title">Sort by Priority</div>
+              <div class="algo-step-desc">High → Medium → Low. Ensures critical orders are served first.</div>
+            </div>
+            <div class="algo-step" style="--step-color:var(--orange-dk);--step-bg:var(--orange-lt)">
+              <div class="algo-step-num">02</div>
+              <i data-lucide="route" style="width:20px;height:20px;color:var(--orange-dk);margin-bottom:8px"></i>
+              <div class="algo-step-title">Sort by Distance</div>
+              <div class="algo-step-desc">Within same priority, shorter distances are handled first.</div>
+            </div>
+            <div class="algo-step" style="--step-color:#059669;--step-bg:#d1fae5">
+              <div class="algo-step-num">03</div>
+              <i data-lucide="calendar-check" style="width:20px;height:20px;color:#059669;margin-bottom:8px"></i>
+              <div class="algo-step-title">Assign Best Slot</div>
+              <div class="algo-step-desc">Prefer customer's chosen slot; fallback to next available (max 5/slot).</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Slot Grid -->
+      <div class="optimize-grid" id="optimize-grid">
+        <!-- Populated by JS -->
+      </div>
+    </section>
+
+    <!-- ══════════════════════════════════
+         PAGE: REPORTS
+    ══════════════════════════════════ -->
+    <section class="page" id="page-reports">
+      <div class="page-header">
+        <div>
+          <h1>
+            <i data-lucide="bar-chart-3" style="width:26px;height:26px;vertical-align:-5px;color:var(--blue-mid)"></i>
+            Reports & Analytics
+          </h1>
+          <p>Real-time delivery performance dashboard</p>
+        </div>
+        <button class="btn btn-orange" onclick="exportReport()">
+          <i data-lucide="file-down" style="width:14px;height:14px"></i> Export Report
+        </button>
+      </div>
+
+      <!-- Summary Cards -->
+      <div class="stat-grid" style="margin-bottom:24px">
+        <div class="stat-card" style="--card-accent:#3b82f6;--icon-bg:#eff6ff">
+          <div class="stat-icon"><i data-lucide="package" style="color:#3b82f6;width:22px;height:22px"></i></div>
+          <div class="stat-label">Total Orders</div>
+          <div class="stat-value" id="r-total">0</div>
+        </div>
+        <div class="stat-card" style="--card-accent:#f59e0b;--icon-bg:#fef3c7">
+          <div class="stat-icon"><i data-lucide="hourglass" style="color:#f59e0b;width:22px;height:22px"></i></div>
+          <div class="stat-label">Pending</div>
+          <div class="stat-value" id="r-pending">0</div>
+        </div>
+        <div class="stat-card" style="--card-accent:#10b981;--icon-bg:#d1fae5">
+          <div class="stat-icon"><i data-lucide="truck" style="color:#10b981;width:22px;height:22px"></i></div>
+          <div class="stat-label">Delivered</div>
+          <div class="stat-value" id="r-delivered">0</div>
+        </div>
+        <div class="stat-card" style="--card-accent:#ef4444;--icon-bg:#fee2e2">
+          <div class="stat-icon"><i data-lucide="flame" style="color:#ef4444;width:22px;height:22px"></i></div>
+          <div class="stat-label">High Priority</div>
+          <div class="stat-value" id="r-high">0</div>
+        </div>
+      </div>
+
+      <div class="grid-2" style="margin-bottom:20px">
+        <!-- Donut Chart -->
+        <div class="card">
+          <div class="card-body">
+            <div class="card-title">
+              <i data-lucide="pie-chart" style="width:16px;height:16px;color:var(--blue-mid)"></i>
+              Order Status Breakdown
+            </div>
+            <div class="chart-wrap">
+              <div class="donut-container">
+                <div id="donut-svg"></div>
+                <div class="donut-center">
+                  <span id="donut-center-val">0</span>
+                  <small>Total</small>
+                </div>
+              </div>
+              <div class="legend" id="donut-legend"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Priority Breakdown -->
+        <div class="card">
+          <div class="card-body">
+            <div class="card-title">
+              <i data-lucide="target" style="width:16px;height:16px;color:var(--orange)"></i>
+              Priority Distribution
+            </div>
+            <div class="slot-grid" id="priority-bars"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Slot Utilization -->
+      <div class="card">
+        <div class="card-body">
+          <div class="card-title">
+            <i data-lucide="calendar-clock" style="width:16px;height:16px;color:var(--blue-mid)"></i>
+            Slot Utilization <span style="font-weight:400;color:var(--text-muted);font-size:13px">(Capacity: 5 orders/slot)</span>
+          </div>
+          <div class="slot-grid" id="slot-bars"></div>
+        </div>
+      </div>
+    </section>
+
+  </div><!-- /main-content -->
+</div><!-- /app-layout -->
+
+<!-- ══════ LOADING OVERLAY ══════ -->
+<div class="loading-overlay" id="loading-overlay" style="display:none">
+  <div class="loading-box">
+    <div class="spinner"></div>
+    <p id="loading-title">Processing...</p>
+    <small id="loading-sub">Please wait</small>
+  </div>
+</div>
+
+<!-- ══════ TOAST CONTAINER ══════ -->
+<div class="toast-container" id="toast-container"></div>
+
+<script src="script.js"></script>
+<script>
+// Helper for quick actions from home page
+function runOptimizationFromHome() {
+  navigate('optimize');
+  setTimeout(() => runOptimization(), 300);
+}
+// Initialise all Lucide icons
+document.addEventListener('DOMContentLoaded', () => {
+  if (window.lucide) lucide.createIcons();
+});
+</script>
+</body>
+</html>
